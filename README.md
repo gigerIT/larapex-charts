@@ -47,7 +47,7 @@ and one options array:
 | `setMonochromeColor($color)` | `setColors([$color])` |
 | `barChart()->setHorizontal(true)` | `horizontalBarChart()` |
 | `setLabels()` on series charts | `setXAxis()` |
-| `setXAxis()`, `setGrid()`, `setMarkers()`, `setStacked()`, `setShowXAxisLabels()`, `setShowYAxisLabels()` on simple charts | remove; they drew nothing there |
+| `setXAxis()`, `setGrid()`, `setMarkers()`, `setStacked()`, `setShowXAxisLabels()`, `setShowYAxisLabels()` on simple charts | remove; they drew nothing there, though with a sparkline they shifted the chart by a few pixels |
 | `setGrid(true)`, `setGrid(false)` | `setGrid()`, or no call |
 | `toScriptOptions()`, `getOptions()` and the getters, such as `title()` or `colors()` | `options()`, such as `options()['title']['text']` |
 | `id()` | the `id` property |

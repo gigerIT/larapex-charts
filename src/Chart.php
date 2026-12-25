@@ -316,14 +316,16 @@ abstract class Chart
         foreach ($overrides as $key => $value) {
             $current = $options[$key] ?? null;
 
+            if ($this->isAssociativeArray($value)) {
+                $value = $this->mergeOptions($this->isAssociativeArray($current) ? $current : [], $value);
+            }
+
             // PHP cannot tell an empty object from an empty list, and ApexCharts crashes on a list where it reads an object.
             if ($value === [] && ($current === null || $this->isAssociativeArray($current))) {
                 continue;
             }
 
-            $options[$key] = $this->isAssociativeArray($value)
-                ? $this->mergeOptions($this->isAssociativeArray($current) ? $current : [], $value)
-                : $value;
+            $options[$key] = $value;
         }
 
         return $options;

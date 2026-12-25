@@ -259,6 +259,14 @@ final class ChartOutputTest extends TestCase
     }
 
     #[Test]
+    public function option_objects_holding_only_empty_arrays_are_omitted(): void
+    {
+        $options = LarapexChart::lineChart()->setOptions(['annotations' => ['xaxis' => []]])->options();
+
+        $this->assertArrayNotHasKey('annotations', $options);
+    }
+
+    #[Test]
     public function y_axis_bounds_of_an_empty_result_are_left_to_apexcharts(): void
     {
         $options = LarapexChart::lineChart()->setYAxis(0, collect([])->max())->options();
