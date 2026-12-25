@@ -84,7 +84,7 @@ class LarapexChart
     /** @var array{type: string, categories: array<int, string|int|float>} */
     protected array $xAxis = ['type' => 'category', 'categories' => []];
 
-    /** @var array{min: int|float, max: int|float, tickAmount: int|float, show: bool}|null */
+    /** @var array{min: int|float, max: int|float, tickAmount?: int, show: bool}|null */
     protected ?array $yAxis = null;
 
     /** @var array<string, mixed> */
@@ -101,7 +101,7 @@ class LarapexChart
 
     protected bool $showYAxisLabels = true;
 
-    /** @var array{show: bool, width: int, colors: mixed, curve: string}|null */
+    /** @var array{show: bool, width: int, colors?: list<string>, curve: string}|null */
     protected ?array $stroke = null;
 
     /** @var array{show: bool} */
@@ -218,7 +218,7 @@ class LarapexChart
      */
     public function setDataset(array $dataset): static
     {
-        $this->dataset = $dataset;
+        $this->dataset = array_values($dataset);
 
         return $this;
     }
@@ -242,7 +242,7 @@ class LarapexChart
      */
     public function setColors(array $colors): static
     {
-        $this->colors = $colors;
+        $this->colors = array_values($colors);
 
         return $this;
     }
@@ -281,19 +281,19 @@ class LarapexChart
      */
     public function setLabels(array $labels): static
     {
-        $this->labels = $labels;
+        $this->labels = array_map(fn (mixed $label): mixed => $label ?? '', array_values($labels));
 
         return $this;
     }
 
     /**
-     * @param  array<int, string|int|float>  $categories
+     * @param  array<int, string|int|float|null>  $categories
      */
     public function setXAxis(array $categories, string $type = 'category'): static
     {
         $this->xAxis = [
             'type' => $type,
-            'categories' => $categories,
+            'categories' => array_map(fn (string|int|float|null $category): string|int|float => $category ?? '', array_values($categories)),
         ];
 
         return $this;
@@ -327,7 +327,7 @@ class LarapexChart
         $this->yAxis = [
             'min' => $min,
             'max' => $max,
-            'tickAmount' => $tickAmount ?? $max,
+            ...($tickAmount === null ? [] : ['tickAmount' => $tickAmount]),
             'show' => $show,
         ];
 
@@ -341,13 +341,9 @@ class LarapexChart
      */
     public function setMarkers($colors = [], $width = 4, $hoverSize = 7): static
     {
-        if (empty($colors)) {
-            $colors = config('larapex-charts.colors');
-        }
-
         $this->markers = [
             'size' => $width,
-            'colors' => $colors,
+            ...($colors === [] ? [] : ['colors' => array_values($colors)]),
             'strokeColors' => '#fff',
             'strokeWidth' => $width / 2,
             'hover' => [
@@ -363,14 +359,10 @@ class LarapexChart
      */
     public function setStroke(int $width, array $colors = [], string $curve = 'straight'): static
     {
-        if ($colors === []) {
-            $colors = config('larapex-charts.colors');
-        }
-
         $this->stroke = [
             'show' => true,
             'width' => $width,
-            'colors' => $colors,
+            ...($colors === [] ? [] : ['colors' => array_values($colors)]),
             'curve' => $curve,
         ];
 
@@ -462,13 +454,13 @@ class LarapexChart
 
     /**
      * Merge raw ApexCharts options over the generated options of every output.
-     * Nested option objects merge key by key; lists and scalars replace.
+     * Nested option objects merge key by key; lists and scalars replace. Repeated calls accumulate.
      *
      * @param  array<string, mixed>  $options
      */
     public function setOptions(array $options): static
     {
-        $this->options = $options;
+        $this->options = $this->replaceOptions($this->options ?? [], $options);
 
         return $this;
     }
@@ -705,7 +697,7 @@ class LarapexChart
         return response()->json([
             'id' => $this->id(),
             'options' => $this->apexOptions(),
-        ]);
+        ], options: JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
     /**
@@ -764,7 +756,7 @@ class LarapexChart
                 'bar' => $this->horizontal,
             ],
             'colors' => $this->colors,
-            'series' => $this->dataset,
+            'series' => $this->dataset ?? [],
             'dataLabels' => $this->dataLabels,
         ];
 
@@ -829,13 +821,14 @@ class LarapexChart
         foreach ($overrides as $key => $value) {
             $current = $defaults[$key] ?? null;
 
-            if ($this->isAssociativeArray($value) && $this->isAssociativeArray($current)) {
-                $defaults[$key] = $this->replaceOptions($current, $value);
-
+            // PHP cannot tell an empty object from an empty list, and ApexCharts crashes on a list where it reads an object.
+            if ($value === [] && ($current === null || $this->isAssociativeArray($current))) {
                 continue;
             }
 
-            $defaults[$key] = $value;
+            $defaults[$key] = $this->isAssociativeArray($value)
+                ? $this->replaceOptions($this->isAssociativeArray($current) ? $current : [], $value)
+                : $value;
         }
 
         return $defaults;

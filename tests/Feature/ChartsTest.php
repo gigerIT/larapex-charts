@@ -466,7 +466,7 @@ final class ChartsTest extends TestCase
             ],
             'plotOptions' => ['bar' => ['horizontal' => false]],
             'colors' => config('larapex-charts.colors'),
-            'series' => null,
+            'series' => [],
             'dataLabels' => ['enabled' => false],
             'theme' => ['mode' => 'light'],
             'title' => ['text' => ''],
@@ -511,7 +511,7 @@ final class ChartsTest extends TestCase
                 $order,
             );
             $this->assertSame(
-                ['min' => 0, 'max' => 10, 'tickAmount' => 10, 'show' => true, 'labels' => ['show' => false]],
+                ['min' => 0, 'max' => 10, 'show' => true, 'labels' => ['show' => false]],
                 $options['yaxis'],
                 $order,
             );

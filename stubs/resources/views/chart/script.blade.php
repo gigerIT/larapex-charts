@@ -2,7 +2,7 @@
     (function() {
         var options = {!! \Illuminate\Support\Js::from($chart->toScriptOptions()) !!};
         var chart = new ApexCharts(
-            document.querySelector({!! \Illuminate\Support\Js::from('#' . $chart->id()) !!}),
+            document.getElementById({!! \Illuminate\Support\Js::from($chart->id()) !!}),
             options
         );
 

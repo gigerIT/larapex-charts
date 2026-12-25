@@ -334,7 +334,7 @@ final class ChartsTest extends TestCase
             'labels' => ['show' => false],
         ], json_decode($chart->xAxis(), true));
         $this->assertSame(
-            ['min' => 10, 'max' => 20, 'tickAmount' => 20, 'show' => true, 'labels' => ['show' => false]],
+            ['min' => 10, 'max' => 20, 'show' => true, 'labels' => ['show' => false]],
             json_decode($chart->yAxis(), true),
         );
         $this->assertSame([
@@ -347,7 +347,6 @@ final class ChartsTest extends TestCase
         ], json_decode($chart->grid(), true));
         $this->assertSame([
             'size' => 6,
-            'colors' => config('larapex-charts.colors'),
             'strokeColors' => '#fff',
             'strokeWidth' => 3,
             'hover' => ['size' => 9],
@@ -355,7 +354,6 @@ final class ChartsTest extends TestCase
         $this->assertSame([
             'show' => true,
             'width' => 4,
-            'colors' => config('larapex-charts.colors'),
             'curve' => 'straight',
         ], json_decode($chart->stroke(), true));
         $this->assertSame(['show' => true], json_decode($chart->toolbar(), true));
@@ -448,5 +446,93 @@ final class ChartsTest extends TestCase
         $this->assertSame('donut', $options['chart']['type']);
         $this->assertSame('Overridden', $options['title']['text']);
         $this->assertSame(['#abc'], $options['colors']);
+    }
+
+    #[Test]
+    public function it_tests_blade_views_render_a_container_and_mount_the_chart_in_it(): void
+    {
+        $chart = (new LarapexChart)->lineChart()->addData([1, 2], 'Users');
+        $chart->id = '1.sales"';
+
+        $this->assertSame('<div id="1.sales&quot;"></div>', trim($chart->container()->render()));
+
+        $script = (string) preg_replace('/\s+/', ' ', $chart->script()->render());
+        $this->assertStringContainsString('new ApexCharts( document.getElementById(\'1.sales\\u0022\'), options );', $script);
+        $this->assertStringContainsString('chart.render();', $script);
+    }
+
+    #[Test]
+    public function it_tests_make_chart_prefers_the_published_stub(): void
+    {
+        $path = app_path('Charts/CustomChart.php');
+        File::delete($path);
+        Artisan::call('vendor:publish', ['--tag' => 'larapex-charts-stubs', '--force' => true]);
+        File::append(base_path('stubs/charts/Default/LineChart.stub'), '// customized');
+
+        $command = $this->artisan('make:chart', ['name' => 'CustomChart']);
+        $this->assertInstanceOf(PendingCommand::class, $command);
+        $command->expectsChoice('Select a chart type', 'Line Chart', array_keys(self::MAKE_CHART_CHOICES))->assertExitCode(0);
+        $command->run();
+
+        $this->assertStringContainsString('// customized', File::get($path));
+        File::delete($path);
+        File::deleteDirectory(base_path('stubs/charts'));
+    }
+
+    #[Test]
+    public function it_tests_data_from_queries_and_filtered_collections_reaches_the_browser_as_lists(): void
+    {
+        $simple = (new LarapexChart)->pieChart()
+            ->addData([1 => '10', 3 => '2.5', 4 => null])
+            ->setLabels([1 => 'a', 3 => null, 4 => '0'])
+            ->setColors([2 => '#111111'])
+            ->getOptions();
+
+        $this->assertSame([10, 2.5, 0], $simple['series']);
+        $this->assertSame(['a', '', '0'], $simple['labels']);
+        $this->assertSame(['#111111'], $simple['colors']);
+
+        $series = (new LarapexChart)->lineChart()
+            ->addData([1 => 5, 3 => null, 4 => ['x' => 1, 'y' => 2]], null)
+            ->setXAxis([1 => 'Jan', 3 => null])
+            ->setMarkers([1 => '#222222'])
+            ->setStroke(2, [1 => '#333333'])
+            ->getOptions();
+
+        $this->assertSame([['name' => '', 'data' => [5, null, ['x' => 1, 'y' => 2]]]], $series['series']);
+        $this->assertSame(['Jan', ''], $series['xaxis']['categories']);
+        $this->assertSame(['#222222'], $series['markers']['colors']);
+        $this->assertSame(['#333333'], $series['stroke']['colors']);
+    }
+
+    #[Test]
+    public function it_tests_omitted_arguments_leave_the_choice_to_apexcharts(): void
+    {
+        $options = (new LarapexChart)->lineChart()->setYAxis(0, 100000)->setMarkers()->setStroke(3)->getOptions();
+
+        $this->assertArrayNotHasKey('tickAmount', $options['yaxis']);
+        $this->assertArrayNotHasKey('colors', $options['markers']);
+        $this->assertArrayNotHasKey('colors', $options['stroke']);
+        $this->assertSame([], $options['series']);
+    }
+
+    #[Test]
+    public function it_tests_set_options_calls_accumulate_and_empty_arrays_keep_option_objects(): void
+    {
+        $options = (new LarapexChart)->lineChart()
+            ->setOptions(['tooltip' => ['enabled' => false], 'colors' => ['#111111', '#222222']])
+            ->setOptions(['xaxis' => [], 'annotations' => [], 'colors' => ['#333333'], 'tooltip' => ['shared' => true]])
+            ->getOptions();
+
+        $this->assertSame(['enabled' => false, 'shared' => true], $options['tooltip']);
+        $this->assertSame(['#333333'], $options['colors']);
+        $this->assertArrayHasKey('labels', $options['xaxis']);
+        $this->assertArrayNotHasKey('annotations', $options);
+    }
+
+    #[Test]
+    public function it_tests_invalid_utf8_is_substituted_in_json(): void
+    {
+        $this->assertStringContainsString('\ufffd', (string) (new LarapexChart)->lineChart()->setTitle("\xB1")->toJson()->getContent());
     }
 }
