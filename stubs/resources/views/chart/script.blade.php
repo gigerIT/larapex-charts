@@ -1,8 +1,8 @@
 <script>
     (function() {
-        var options = {!! \Illuminate\Support\Js::from($chart->toScriptOptions()) !!};
+        var options = {!! \Illuminate\Support\Js::from($options) !!};
         var chart = new ApexCharts(
-            document.querySelector({!! \Illuminate\Support\Js::from('#' . $chart->id()) !!}),
+            document.getElementById({!! \Illuminate\Support\Js::from($id) !!}),
             options
         );
 
