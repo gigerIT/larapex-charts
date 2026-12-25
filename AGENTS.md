@@ -1,8 +1,11 @@
 # Project Overview
 
 Larapex Charts is a PHP library for Laravel apps. It wraps ApexCharts with a
-fluent chart builder, service provider, facade, publishable config/views/assets,
-and `make:chart` stubs for Blade, JSON, and Vue output.
+fluent chart builder, publishable config/views/assets, and a `make:chart`
+command for Blade, JSON, and Vue output.
+
+Developed only by agents: optimize for searchable names, strict types, one way
+to do each thing, few layers and speed, not for human readability.
 
 ## Repository Structure
 
@@ -14,10 +17,10 @@ and `make:chart` stubs for Blade, JSON, and Vue output.
   structural refactor.
 - `resources/boost/` Laravel Boost resources, including the distributed
   consumer skill.
-- `src/` package source, chart classes, facade, contracts, traits, command, and
+- `src/` package source: factory, chart classes, provider, command, and
   `make:chart` stubs.
 - `stubs/` publishable ApexCharts asset and Blade views.
-- `tests/` PHPUnit/Testbench feature and unit tests.
+- `tests/` PHPUnit/Testbench tests.
 
 ## Build & Development Commands
 
@@ -54,16 +57,10 @@ vendor/bin/phpunit
 - PHP namespace stays `ArielMejiaDev\LarapexCharts\` for source and public API.
 - Composer package is `gigerit/larapex-charts`; do not rename PHP imports to
   `Gigerit\...`.
-- Fluent setters mutate chart state and return `static`, so chains keep the
-  chart subclass type that typed `make:chart` classes declare.
-- Chart subclasses stay thin: extend `LarapexChart`, set ApexCharts type in the
-  constructor, and use the right data trait.
-- Simple charts implement `MustAddSimpleData` and use
-  `SimpleChartDataAggregator`.
-- Complex charts implement `MustAddComplexData` and use
-  `ComplexChartDataAggregator`.
+- Fluent setters write ApexCharts options into `Chart::$options` and return
+  `static`, so chains keep the `SimpleChart` or `SeriesChart` type.
 - Preserve public names and return shapes for `container()`, `script()`,
-  `toJson()`, and `toVue()` unless the task explicitly changes API behavior.
+  `options()`, `toJson()`, and `toVue()` unless the task explicitly changes API behavior.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`,
   `chore:`). Release Please derives versions and `CHANGELOG.md` from them, so
   `CHANGELOG.md` and `.release-please-manifest.json` change only in release PRs.
@@ -71,55 +68,41 @@ vendor/bin/phpunit
 ## Architecture Notes
 
 ```mermaid
-flowchart TD
-    App[Laravel app] --> Provider[LarapexChartsServiceProvider]
-    Provider --> Binding[larapex-chart binding]
-    Provider --> Views[Package Blade views]
-    Provider --> Publishes[Publishable config/assets/views/stubs]
-    Binding --> Facade[LarapexChart facade]
-    Binding --> Factory[LarapexChart factory methods]
-    Factory --> Simple[Pie/Donut/Radial/Polar charts]
-    Factory --> Complex[Line/Area/Bar/HeatMap/Radar charts]
-    Simple --> Output[Blade, JSON, Vue]
-    Complex --> Output
-    Provider --> Command[make:chart command]
-    Command --> StubLookup[custom app stubs, then src/stubs fallback]
+flowchart LR
+    Factory[LarapexChart static factories] --> Simple[SimpleChart: pie, donut, radial, polar area]
+    Factory --> Series[SeriesChart: line, area, bar, horizontal bar, heatmap, radar]
+    Simple --> Options[Chart::options]
+    Series --> Options
+    Options --> Output[script, toJson, toVue]
+    Command[make:chart] --> Stub[app stubs/charts, then src/stubs/charts]
 ```
 
-`LarapexChartsServiceProvider` binds `larapex-chart`, merges config, loads views
-from `stubs/resources/views`, publishes config/assets/views/stubs, and
-registers `make:chart`.
-
-`LarapexChart` owns shared chart state, factory methods, and outputs.
-Factories return independent subclasses for specific ApexCharts types. Blade,
-JSON, and Vue output all project one options array built by `apexOptions()`.
-Before changing a setter, output, chart type, or stub, read
+`Chart` holds the shared setters, defaults and outputs. Before changing a
+setter, output, chart type, or stub, read
 `.agents/skills/larapex-chart-api/SKILL.md`.
 
-`src/stubs/charts` is the single source of `make:chart` stubs: `ChartMakeCommand`
-falls back to it, and the `larapex-charts-stubs` tag publishes it to an app's
-`stubs/charts`, whose copies take precedence.
+`src/stubs/charts/simple.stub` and `series.stub` are the only `make:chart`
+stubs. The `larapex-charts-stubs` tag publishes them to an app's `stubs/charts`,
+whose copies take precedence.
 
 ## Testing Strategy
 
 - Tests use PHPUnit with Orchestra Testbench and `vendor/autoload.php`.
 - PHPStan is configured at level 8 in `phpstan.neon.dist`; run it with
   `composer test:types`.
-- `tests/TestCase.php` registers the provider and facade alias, using in-memory
-  SQLite.
-- Feature tests cover chart construction, view rendering, facade behavior,
-  independent chart instances, and Vue output.
-- Unit tests cover publishing, running every `make:chart` stub both as
-  published and as package fallback, script loading, config color overrides,
-  and the ApexCharts CDN URL.
+- `tests/ChartOutputTest.php` pins the full options of every factory and setter,
+  input normalization, and each output.
+- `tests/PublishAndMakeChartTest.php` publishes every resource and runs every
+  class `make:chart` generates.
+- Testbench's app directory persists in `vendor/` between tests;
+  `tests/TestCase.php` deletes published copies that would shadow package files.
 - `phpunit.xml.dist` randomizes order and fails on warnings, risky tests, and
   empty suites.
-- CI checks Rector and Pint without changing source before PHPStan and PHPUnit,
-  then runs an Ubuntu coverage job with PCOV and the PHPUnit matrix on Ubuntu
-  and Windows for PHP
-  8.3, 8.4, 8.5; Laravel 12, 13; and `prefer-lowest` plus `prefer-stable`.
-  Pull requests and pushes to `master` run CI; release automation runs only on
-  default-branch pushes. Matrix execution is limited to two parallel jobs.
+- CI checks Rector and Pint without changing source, then PHPStan, then PHPUnit
+  in five jobs at the edges of the supported range: PHP 8.3 `prefer-lowest` and
+  PHP 8.5 `prefer-stable`, each on Laravel 12 and 13, and one Windows job. Pull
+  requests and pushes to `master` run CI; release automation runs only on
+  default-branch pushes.
 - No end-to-end/browser suite is configured.
 
 ## Security & Compliance
@@ -154,23 +137,21 @@ falls back to it, and the `larapex-charts-stubs` tag publishes it to an app's
   PHPUnit `^11.5.50|^12.5.8|^13.0.3`, PHPStan `^2.1`.
 - Chart API or output-builder changes need tests for affected Blade, JSON, and
   Vue surfaces.
-- `make:chart` or generated-example changes need tests for published stubs and
-  package fallback stubs.
 - Do not add tooling, generated files, or broad refactors unless requested.
 - User-facing behavior changes update both `README.md` and the distributed
   consumer skill `resources/boost/skills/larapex-charts-development/SKILL.md`.
 
 ## Extensibility Hooks
 
-- Laravel auto-discovers provider and facade alias through `composer.json`.
+- Laravel auto-discovers the provider through `composer.json`.
 - Laravel Boost can discover
   `resources/boost/skills/larapex-charts-development/SKILL.md` in consuming apps
   that install this package and `laravel/boost`.
 - Consumers can publish config, views, local ApexCharts asset, and
   stubs through service-provider publish tags.
 - Config controls default font family, font color, and palette.
-- `make:chart` supports `--vue` or `--json`, never both; custom app stubs from
-  `base_path("stubs/charts/...")` win before package fallback stubs.
+- `make:chart` takes the factory name as `--type`, and `--vue` or `--json`,
+  never both.
 - Default CDN helper returns `https://cdn.jsdelivr.net/npm/apexcharts@8`,
   pinned to the bundled asset's ApexCharts major.
 
@@ -185,6 +166,6 @@ falls back to it, and the `larapex-charts-stubs` tag publishes it to an app's
 - `.github/workflows/ci.yml` CI matrix and Release Please workflow.
 - `release-please-config.json` and `.release-please-manifest.json` release setup.
 - `config/larapex-charts.php` configurable defaults.
-- `src/LarapexChart.php` fluent chart API, options builder, and outputs.
-- `src/LarapexChartsServiceProvider.php` bindings, publish tags, and views.
+- `src/Chart.php` shared setters, defaults, options merge, and outputs.
+- `src/LarapexChartsServiceProvider.php` config, publish tags, and views.
 - `src/Console/ChartMakeCommand.php` generated chart behavior.

@@ -1,27 +1,22 @@
 ---
 name: larapex-charts-development
-description: Use when working with Larapex Charts in Laravel apps, including chart builders, Blade rendering, JSON or Vue chart output, make:chart stubs, published assets, or config for gigerit/larapex-charts.
+description: Use when working with Larapex Charts in Laravel apps, including chart builders, Blade rendering, JSON or Vue chart output, make:chart stubs, published assets, config, or upgrading to version 11 of gigerit/larapex-charts.
 ---
 
 # Larapex Charts Development
 
 ## Core Rules
 
-Larapex Charts is a Laravel wrapper around ApexCharts. The maintained package is installed as `gigerit/larapex-charts`, but its public PHP namespace remains `ArielMejiaDev\LarapexCharts` for drop-in compatibility with the original package.
+Larapex Charts is a Laravel wrapper around ApexCharts. It is installed as `gigerit/larapex-charts`; its PHP namespace is `ArielMejiaDev\LarapexCharts`.
 
-- Do not rename imports to `Gigerit\...`; use `ArielMejiaDev\LarapexCharts\...`.
-- Treat older docs that mention `arielmejiadev/larapex-charts`, `config/larapex-chart.php`, `stubs/API`, or `larapex-charts-apexcharts-stubs` as legacy wording. In this repo use `gigerit/larapex-charts`, `config/larapex-charts.php`, `stubs/charts/Json`, and `larapex-charts-stubs`.
-- Prefer the facade or factory methods over hard-coding chart types manually.
-- Keep chart setup in controllers, view models, Livewire components, or generated chart classes, and render the returned chart in Blade or return JSON/Vue output as needed.
+- Import `ArielMejiaDev\LarapexCharts\LarapexChart` and start every chart with one of its static factories. There is no facade, alias or container binding.
+- Ignore documentation of the original `arielmejiadev/larapex-charts`: version 11 removed its getters, `setDataset()`, `setMonochromeColor()`, `setHorizontal()` and per-type chart classes. The package README's upgrade guide maps old calls to new ones.
 - Include ApexCharts once on pages that render Blade charts, either from `$chart->cdn()` or the published local asset.
-- Prefer current builder methods in this repo over stale docs snippets. Use `addData($data, $name)` for complex charts; do not introduce undocumented `addLine()` or `addArea()` helpers unless they exist in the installed version.
 
 ## Creating Charts
 
-Use the facade or a `LarapexChart` instance and start with a chart-specific factory method:
-
 ```php
-use ArielMejiaDev\LarapexCharts\Facades\LarapexChart;
+use ArielMejiaDev\LarapexCharts\LarapexChart;
 
 $chart = LarapexChart::lineChart()
     ->setTitle('Monthly Signups')
@@ -30,7 +25,7 @@ $chart = LarapexChart::lineChart()
     ->addData([42, 58, 75], 'Users');
 ```
 
-Simple charts use a flat dataset plus labels:
+A `SimpleChart` takes one value per label:
 
 ```php
 $chart = LarapexChart::donutChart()
@@ -39,7 +34,7 @@ $chart = LarapexChart::donutChart()
     ->addData([150, 40]);
 ```
 
-Complex charts use one or more named series:
+A `SeriesChart` takes one or more named series:
 
 ```php
 $chart = LarapexChart::barChart()
@@ -49,9 +44,12 @@ $chart = LarapexChart::barChart()
     ->addData([3000, 5000, 6500], 'Services');
 ```
 
-Available factories are `pieChart()`, `donutChart()`, `radialChart()`, `polarAreaChart()`, `lineChart()`, `areaChart()`, `barChart()`, `horizontalBarChart()`, `heatMapChart()`, and `radarChart()`.
+| Factories | Returns | Data |
+| --- | --- | --- |
+| `pieChart()`, `donutChart()`, `radialChart()`, `polarAreaChart()` | `SimpleChart` | one `addData([...])` plus `setLabels([...])`; a second `addData()` replaces the first |
+| `lineChart()`, `areaChart()`, `barChart()`, `horizontalBarChart()`, `heatMapChart()`, `radarChart()` | `SeriesChart` | one `addData([...], 'Series name')` per series plus `setXAxis([...])` |
 
-Use simple charts for proportions and category totals: `pieChart()`, `donutChart()`, `radialChart()`, and `polarAreaChart()` take one flat `addData([...])` call plus `setLabels([...])`. Use complex charts for time series or comparable groups: `lineChart()`, `areaChart()`, `barChart()`, `horizontalBarChart()`, `heatMapChart()`, and `radarChart()` take one or more `addData([...], 'Series name')` calls and usually `setXAxis([...])`.
+Query results and filtered collections can be passed as they are: numeric strings become numbers on simple charts, null is 0 there and a gap in a series, and array keys are dropped. When you filter data, filter its labels or categories the same way.
 
 ## Rendering
 
@@ -78,7 +76,7 @@ $usersChart = $chart->toVue();
 
 `toVue()` returns `height`, `width`, `type`, `options`, and `series`. A Vue component should pass all five to `vue3-apexcharts`/`apexchart` as props: `:height="chart.height"`, `:width="chart.width"`, `:type="chart.type"`, `:options="chart.options"`, and `:series="chart.series"`. The component's own `height` and `width` props take precedence over `options`, so leaving them unbound ignores `setHeight()`, `setWidth()`, and matching `setOptions()` overrides.
 
-`toJson()` returns an `Illuminate\Http\JsonResponse` with `id` and `options`; `options` includes ApexCharts options and `series`, so it is the right output for Inertia-adjacent endpoints, React, Angular, or plain JavaScript consumers.
+`toJson()` returns an `Illuminate\Http\JsonResponse` with `id` and `options`; `options` includes `series`. `options()` returns the same options as an array, for tests or further processing.
 
 ## Configuration and Publishing
 
@@ -93,7 +91,7 @@ php artisan vendor:publish --tag=larapex-charts-stubs
 
 The config file controls default `font_family`, `font_color`, and chart colors. Prefer config defaults for app-wide styling and per-chart setters such as `setColors()`, `setFontFamily()`, and `setFontColor()` for chart-specific overrides.
 
-Use `LarapexChart::COLOR_*` constants or hex strings for palettes. Available constants include `COLOR_OCEAN_BLUE`, `COLOR_MINT_GREEN`, `COLOR_AMBER_ORANGE`, `COLOR_CORAL_RED`, `COLOR_AMETHYST_PURPLE`, `COLOR_CYAN_SKY`, `COLOR_NAVY_BLUE`, `COLOR_ROSE_PINK`, `COLOR_SILVER_GRAY`, `COLOR_ROYAL_BLUE`, `COLOR_AZURE_BLUE`, `COLOR_TEAL_TURQUOISE`, and `COLOR_PERIWINKLE_BLUE`.
+Use hex strings or these `LarapexChart` constants for palettes: `COLOR_OCEAN_BLUE`, `COLOR_MINT_GREEN`, `COLOR_AMBER_ORANGE`, `COLOR_CORAL_RED`, `COLOR_AMETHYST_PURPLE`, `COLOR_CYAN_SKY`, `COLOR_NAVY_BLUE`, `COLOR_ROSE_PINK`, `COLOR_SILVER_GRAY`, `COLOR_ROYAL_BLUE`, `COLOR_AZURE_BLUE`, `COLOR_TEAL_TURQUOISE`, and `COLOR_PERIWINKLE_BLUE`.
 
 To host ApexCharts locally instead of using the CDN, publish `larapex-charts-apexcharts-script` and reference `public/vendor/larapex-charts/apexcharts.js` from Blade:
 
@@ -105,32 +103,37 @@ To host ApexCharts locally instead of using the CDN, publish `larapex-charts-ape
 
 ## Customization
 
-Common chart-level setters:
+Setters of both chart classes:
 
 - `setTitle($title)` and `setSubtitle($subtitle, $position = 'left')`.
-- `setHeight($height)` and `setWidth($width)`; width is stored as a string.
-- `setColors([...])` for explicit palettes and `setMonochromeColor(LarapexChart::COLOR_*)` for one-color intensity charts such as heatmaps.
-- `setGrid($color = '#e5e5e5', $opacity = 0.1, $strokeDashArray = 5)` for line, area, and bar-style charts.
-- `setMarkers($colors = [], $width = 4, $hoverSize = 7)` and `setDataLabels(true)` for point styling and visible values.
-- `setYAxis($min, $max, $tickAmount = null, $show = true)` and `setXAxis($categories, $type = 'category')`; supported X-axis types are `category`, `numeric`, and `datetime`.
-- `setSparkline(true)` for compact charts, `setShowLegend(false)`, `setShowXAxisLabels(false)`, and `setShowYAxisLabels(false)` to reduce visual chrome.
-- `setStacked(true)` for line, area, bar, and horizontal bar charts.
-- `setStatesHover(LarapexChart::STATE_*)` and `setStatesActive(LarapexChart::STATE_*, $allowMultipleSelections)` for hover/active filters. State constants are `STATE_DARKEN`, `STATE_LIGHTEN`, and `STATE_NONE`.
-- `setStroke($width, $colors = [], $curve = 'straight')`, `setToolbar($show, $zoom = true)`, and `setTheme($theme)` when the target ApexCharts option is supported by the package.
+- `setHeight($height)` and `setWidth($width)`.
+- `setColors([...])`; one color, as in `setColors([LarapexChart::COLOR_OCEAN_BLUE])`, gives a heatmap of one color in several intensities.
+- `setDataLabels()` for visible values, `setSparkline()` for compact charts, `setShowLegend(false)`.
+- `setYAxis($min, $max, $tickAmount = null, $show = true)`; without `$tickAmount` ApexCharts chooses the ticks. Among simple charts only polar area draws it.
+- `setStroke($width, $colors = [], $curve = 'straight')`; without colors it follows the chart's colors.
+- `setToolbar($show, $zoom = true)`, `setTheme('light'|'dark'|null)`, `setFontFamily($family)` and `setFontColor($color)`.
 - `setFontColor(null)` and `setTheme(null)`, or a `null` `font_color` config, omit `chart.foreColor` and `theme.mode` so apps that switch light and dark themes on the client can let the frontend decide.
-- `setOptions([...])` for ApexCharts options without a setter, such as tooltips, annotations, or axis formatting. The array merges over the generated options of Blade, JSON, and Vue output: nested objects key by key, lists and scalars replacing.
+- `setStatesHover(LarapexChart::STATE_*)` and `setStatesActive(LarapexChart::STATE_*, $allowMultipleDataPointsSelection)`; the constants are `STATE_DARKEN`, `STATE_LIGHTEN`, and `STATE_NONE`.
+- `setOptions([...])` for ApexCharts options without a setter, such as tooltips, annotations, or axis formatting, and for mixed charts through `series` entries with a `type`. It merges over the generated options of Blade, JSON, and Vue output: nested objects key by key, lists and scalars replacing. Repeated calls accumulate.
+
+Setters of `SeriesChart` only:
+
+- `setXAxis($categories, $type = 'category')`; the type is `category`, `numeric`, or `datetime`.
+- `setGrid($color = '#e5e5e5', $opacity = 0.1, $strokeDashArray = 5)`.
+- `setMarkers($colors = [], $width = 4, $hoverSize = 7)`; without colors it follows the chart's colors.
+- `setStacked()`, `setShowXAxisLabels(false)`, and `setShowYAxisLabels(false)`.
 
 ## Generated Chart Classes
 
 Use the package command when the app should keep chart construction in `app/Charts`:
 
 ```bash
-php artisan make:chart MonthlyUsersChart
-php artisan make:chart MonthlyUsersChart --vue
-php artisan make:chart MonthlyUsersChart --json
+php artisan make:chart MonthlyUsersChart --type=lineChart
+php artisan make:chart MonthlyUsersChart --type=lineChart --vue
+php artisan make:chart MonthlyUsersChart --type=lineChart --json
 ```
 
-`--vue` and `--json` are mutually exclusive; passing both fails without writing a file. The command asks for a chart type and resolves custom app stubs from `stubs/charts/...` before falling back to the package stubs. The selectable types are Pie, Donut, Radial Bar, Polar Area, Line, Area, Bar, Horizontal Bar, Heatmap, and Radar.
+`--type` is the `LarapexChart` factory to use; without it the command asks, which fails when non-interactive. `--vue` and `--json` are mutually exclusive. App stubs `stubs/charts/simple.stub` and `stubs/charts/series.stub`, published with `larapex-charts-stubs`, win over the package's. They use the placeholders `{{ namespace }}`, `{{ class }}`, `{{ returnType }}`, `{{ factory }}` and `{{ outputCall }}`. The command fails while the directories `Default`, `Json` or `Vue` from before version 11 exist in `stubs/charts`.
 
 Generated chart classes live under `app/Charts` and can be injected into controllers:
 
@@ -141,10 +144,8 @@ public function index(MonthlyUsersChart $chart)
 }
 ```
 
-If published stubs are customized, keep the selected output type consistent with the route or frontend surface that consumes it. Blade stubs belong in `stubs/charts/Default`, Vue stubs in `stubs/charts/Vue`, and JSON/API stubs in `stubs/charts/Json`; deleting an app-level custom stub lets the command fall back to the package stub.
-
 ## Inertia and JavaScript Frontends
 
-For Inertia with Vue 3, install `apexcharts` and `vue3-apexcharts`, register the plugin in the app bootstrap, generate charts with `php artisan make:chart MonthlyUsersChart --vue`, and return the built chart from the controller through `Inertia::render()`.
+For Inertia with Vue 3, install `apexcharts` and `vue3-apexcharts`, register the plugin in the app bootstrap, generate charts with `--vue`, and return the built chart from the controller through `Inertia::render()`.
 
 For non-Vue frontends, generate with `--json` or call `toJson()` from a route/controller. The client receives ApexCharts-compatible options and can instantiate ApexCharts directly.
