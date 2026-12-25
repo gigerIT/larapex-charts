@@ -20,11 +20,12 @@ How setters become ApexCharts options, and every place a change must land. `reso
 
 1. A setter returning `static`, writing into `$this->options`; a default in `Chart::__construct()` when it must differ from ApexCharts'.
 2. In `tests/ChartOutputTest.php`: chain it in `seriesChartThroughEverySetter()`, whose return type makes `composer test:types` catch a setter that widens the type, and extend `every_setter_reaches_the_options()`. A default also goes into `each_factory_returns_its_chart_class_with_default_options()`.
-3. The setter list in the Boost skill.
+3. The setter list in the Boost skill; `README.md` only when it covers the topic.
 
 ## Adding a chart type
 
 1. A static factory on `LarapexChart`, returning `SimpleChart` or `SeriesChart`.
 2. Its name in `ChartMakeCommand::FACTORIES`, which selects `simple.stub` or `series.stub` from `src/stubs/charts/`.
 3. A line in `ChartOutputTest::factories()`, which also drives the `make:chart` tests. That list is written by hand so it checks the command's list.
-4. The factory tables in `README.md` and the Boost skill.
+4. The factory lists in `README.md`, the Boost skill, the class docblock and the `AGENTS.md` diagram.
+5. The generated class drawn in Chromium: PHPUnit passes even when the type needs other data than the stub's, such as treemap's `x`/`y` points.

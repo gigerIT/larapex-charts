@@ -60,7 +60,8 @@ vendor/bin/phpunit
 - Fluent setters write ApexCharts options into `Chart::$options` and return
   `static`, so chains keep the `SimpleChart` or `SeriesChart` type.
 - Preserve public names and return shapes for `container()`, `script()`,
-  `options()`, `toJson()`, and `toVue()` unless the task explicitly changes API behavior.
+  `options()`, `toJson()`, and `toVue()` unless the task explicitly changes API
+  behavior.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`,
   `chore:`). Release Please derives versions and `CHANGELOG.md` from them, so
   `CHANGELOG.md` and `.release-please-manifest.json` change only in release PRs.
@@ -138,8 +139,9 @@ whose copies take precedence.
 - Chart API or output-builder changes need tests for affected Blade, JSON, and
   Vue surfaces.
 - Do not add tooling, generated files, or broad refactors unless requested.
-- User-facing behavior changes update both `README.md` and the distributed
-  consumer skill `resources/boost/skills/larapex-charts-development/SKILL.md`.
+- User-facing behavior changes update the distributed consumer skill
+  `resources/boost/skills/larapex-charts-development/SKILL.md`, and `README.md`
+  where it covers the topic.
 
 ## Extensibility Hooks
 
