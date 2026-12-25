@@ -52,6 +52,8 @@ and one options array:
 | `toScriptOptions()`, `getOptions()` and the getters, such as `title()` or `colors()` | `options()`, such as `options()['title']['text']` |
 | `id()` | the `id` property |
 | `transformLabels()` | none |
+| `LarapexChart::cdn()` without a chart | `Chart::cdn()`; `$chart->cdn()` still works |
+| A class that extends `LarapexChart` or a chart type | a class that builds and returns a chart, as `make:chart` generates |
 
 `make:chart` takes `--type`, and its 30 stubs became `simple.stub` and
 `series.stub`. If your app has `stubs/charts/Default`, `Json` or `Vue`, move
@@ -63,11 +65,12 @@ These results change without a code change:
 
 - `setYAxis($min, $max)` without a tick count lets ApexCharts choose the ticks
   instead of drawing `$max` of them, which froze the browser on large values.
-- `setMarkers()` and `setStroke()` without colors follow the chart's colors.
+- `setMarkers()` and `setStroke()` without colors follow the chart's colors;
+  strokes on pie, donut and heatmap charts are white.
 - Repeated `setOptions()` calls accumulate, and an empty array in them no longer
   replaces an option object.
-- Simple charts turn numeric strings into numbers and null into 0, and throw a
-  `TypeError` for other text. Lists lose gaps in their keys.
+- Simple charts turn numeric strings into numbers and null into 0, and throw an
+  error for other text. Lists lose gaps in their keys.
 - A chart without data sends an empty `series` instead of null.
 
 ## ApexCharts version and license

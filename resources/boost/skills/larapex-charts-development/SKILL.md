@@ -11,7 +11,7 @@ Larapex Charts is a Laravel wrapper around ApexCharts. It is installed as `giger
 
 - Import `ArielMejiaDev\LarapexCharts\LarapexChart` and start every chart with one of its static factories. There is no facade, alias or container binding.
 - Ignore documentation of the original `arielmejiadev/larapex-charts`: version 11 removed its getters, `setDataset()`, `setMonochromeColor()`, `setHorizontal()` and per-type chart classes. The package README's upgrade guide maps old calls to new ones.
-- Include ApexCharts once on pages that render Blade charts, either from `$chart->cdn()` or the published local asset.
+- Include ApexCharts once on pages that render Blade charts, either from `$chart->cdn()` (`Chart::cdn()` in a layout without a chart) or the published local asset.
 
 ## Creating Charts
 
@@ -109,8 +109,8 @@ Setters of both chart classes:
 - `setHeight($height)` and `setWidth($width)`.
 - `setColors([...])`; one color, as in `setColors([LarapexChart::COLOR_OCEAN_BLUE])`, gives a heatmap of one color in several intensities.
 - `setDataLabels()` for visible values, `setSparkline()` for compact charts, `setShowLegend(false)`.
-- `setYAxis($min, $max, $tickAmount = null, $show = true)`; without `$tickAmount` ApexCharts chooses the ticks. Among simple charts only polar area draws it.
-- `setStroke($width, $colors = [], $curve = 'straight')`; without colors it follows the chart's colors.
+- `setYAxis($min, $max, $tickAmount = null, $show = true)`; ApexCharts chooses a null bound and an omitted `$tickAmount`. Among simple charts only polar area draws it.
+- `setStroke($width, $colors = [], $curve = 'straight')`; without colors it is white on pie, donut and heatmap charts and follows the chart's colors elsewhere.
 - `setToolbar($show, $zoom = true)`, `setTheme('light'|'dark'|null)`, `setFontFamily($family)` and `setFontColor($color)`.
 - `setFontColor(null)` and `setTheme(null)`, or a `null` `font_color` config, omit `chart.foreColor` and `theme.mode` so apps that switch light and dark themes on the client can let the frontend decide.
 - `setStatesHover(LarapexChart::STATE_*)` and `setStatesActive(LarapexChart::STATE_*, $allowMultipleDataPointsSelection)`; the constants are `STATE_DARKEN`, `STATE_LIGHTEN`, and `STATE_NONE`.

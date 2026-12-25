@@ -245,6 +245,28 @@ final class ChartOutputTest extends TestCase
     }
 
     #[Test]
+    public function an_empty_list_in_set_options_replaces_a_generated_list(): void
+    {
+        $options = LarapexChart::lineChart()
+            ->setXAxis(['Jan'])
+            ->addData([1])
+            ->setOptions(['colors' => [], 'series' => [], 'xaxis' => ['categories' => []]])
+            ->options();
+
+        $this->assertSame([], $options['colors']);
+        $this->assertSame([], $options['series']);
+        $this->assertSame([], $options['xaxis']['categories']);
+    }
+
+    #[Test]
+    public function y_axis_bounds_of_an_empty_result_are_left_to_apexcharts(): void
+    {
+        $options = LarapexChart::lineChart()->setYAxis(0, collect([])->max())->options();
+
+        $this->assertNull($options['yaxis']['max']);
+    }
+
+    #[Test]
     public function json_output_wraps_the_options(): void
     {
         $chart = $this->seriesChartThroughEverySetter();

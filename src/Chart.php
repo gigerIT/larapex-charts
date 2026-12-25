@@ -19,7 +19,7 @@ abstract class Chart
     /** @var array<string, array<array-key, mixed>> */
     protected array $options;
 
-    /** @var array<string, mixed> */
+    /** @var list<array<string, mixed>> */
     private array $overrides = [];
 
     /**
@@ -121,8 +121,9 @@ abstract class Chart
 
     /**
      * On simple charts only polar area draws a y-axis: its rings.
+     * ApexCharts chooses a null bound and an omitted tick amount.
      */
-    public function setYAxis(int|float $min, int|float $max, ?int $tickAmount = null, bool $show = true): static
+    public function setYAxis(int|float|null $min, int|float|null $max, ?int $tickAmount = null, bool $show = true): static
     {
         $this->options['yaxis'] = [
             'min' => $min,
@@ -136,7 +137,7 @@ abstract class Chart
     }
 
     /**
-     * @param  array<array-key, string>  $colors  Empty to use the chart colors
+     * @param  array<array-key, string>  $colors  Empty for white on pie, donut and heatmap, and the chart colors elsewhere
      */
     public function setStroke(int $width, array $colors = [], string $curve = 'straight'): static
     {
@@ -226,7 +227,7 @@ abstract class Chart
      */
     public function setOptions(array $options): static
     {
-        $this->overrides = $this->mergeOptions($this->overrides, $options);
+        $this->overrides[] = $options;
 
         return $this;
     }
@@ -241,7 +242,7 @@ abstract class Chart
         $options = $this->options;
         $options['chart']['id'] = $this->id;
 
-        return $this->mergeOptions($options, $this->overrides);
+        return array_reduce($this->overrides, $this->mergeOptions(...), $options);
     }
 
     public function container(): ViewContract
