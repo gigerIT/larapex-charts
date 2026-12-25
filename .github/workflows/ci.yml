@@ -69,10 +69,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The edges of the supported range instead of every combination.
+        # Every supported PHP and Laravel version, without every stability and OS combination.
         include:
           - { os: ubuntu-latest, php: 8.3, laravel: 12.*, testbench: 10.*, stability: prefer-lowest }
           - { os: ubuntu-latest, php: 8.3, laravel: 13.*, testbench: 11.*, stability: prefer-lowest }
+          - { os: ubuntu-latest, php: 8.4, laravel: 12.*, testbench: 10.*, stability: prefer-stable }
+          - { os: ubuntu-latest, php: 8.4, laravel: 13.*, testbench: 11.*, stability: prefer-stable }
           - { os: ubuntu-latest, php: 8.5, laravel: 12.*, testbench: 10.*, stability: prefer-stable }
           - { os: ubuntu-latest, php: 8.5, laravel: 13.*, testbench: 11.*, stability: prefer-stable }
           - { os: windows-latest, php: 8.5, laravel: 13.*, testbench: 11.*, stability: prefer-stable }

@@ -100,10 +100,9 @@ whose copies take precedence.
 - `phpunit.xml.dist` randomizes order and fails on warnings, risky tests, and
   empty suites.
 - CI checks Rector and Pint without changing source, then PHPStan, then PHPUnit
-  in five jobs at the edges of the supported range: PHP 8.3 `prefer-lowest` and
-  PHP 8.5 `prefer-stable`, each on Laravel 12 and 13, and one Windows job. Pull
-  requests and pushes to `master` run CI; release automation runs only on
-  default-branch pushes.
+  in seven jobs: PHP 8.3 `prefer-lowest`, PHP 8.4 and 8.5 `prefer-stable`, each
+  on Laravel 12 and 13, and one Windows job. Pull requests and pushes to
+  `master` run CI; release automation runs only on default-branch pushes.
 - No end-to-end/browser suite is configured.
 
 ## Security & Compliance
@@ -139,9 +138,8 @@ whose copies take precedence.
 - Chart API or output-builder changes need tests for affected Blade, JSON, and
   Vue surfaces.
 - Do not add tooling, generated files, or broad refactors unless requested.
-- User-facing behavior changes update the distributed consumer skill
-  `resources/boost/skills/larapex-charts-development/SKILL.md`, and `README.md`
-  where it covers the topic.
+- User-facing behavior changes update both `README.md` and the distributed
+  consumer skill `resources/boost/skills/larapex-charts-development/SKILL.md`.
 
 ## Extensibility Hooks
 
