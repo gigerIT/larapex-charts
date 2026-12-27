@@ -1,6 +1,8 @@
 # Larapex Charts
 
-<p align="center"><a href="https://packagist.org/packages/gigerit/larapex-charts"><img src="https://img.shields.io/packagist/v/gigerit/larapex-charts?style=for-the-badge" alt="Latest Stable Version"></a> <a href="https://packagist.org/packages/gigerit/larapex-charts"><img src="https://img.shields.io/packagist/dt/gigerit/larapex-charts?style=for-the-badge" alt="Total Downloads"></a> <a href="https://github.com/gigerit/larapex-charts/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/gigerit/larapex-charts/ci.yml?style=for-the-badge" alt="GitHub Actions"></a> <a href="https://packagist.org/packages/gigerit/larapex-charts"><img src="https://img.shields.io/packagist/l/gigerit/larapex-charts?style=for-the-badge" alt="License"></a></p>
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/gigerit/larapex-charts.svg?style=for-the-badge)](https://packagist.org/packages/gigerit/larapex-charts)
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/gigerit/larapex-charts/ci.yml?branch=master&label=tests&style=for-the-badge)](https://github.com/gigerit/larapex-charts/actions?query=workflow%3Aci+branch%3Amaster)
+[![Total Downloads](https://img.shields.io/packagist/dt/gigerit/larapex-charts.svg?style=for-the-badge)](https://packagist.org/packages/gigerit/larapex-charts)
 
 Larapex Charts is a Laravel wrapper for the ApexCharts JavaScript charting
 library.
