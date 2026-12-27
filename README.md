@@ -88,7 +88,7 @@ overwrites your customizations.
 
 `$chart->cdn()` returns `https://cdn.jsdelivr.net/npm/apexcharts@8`, which
 serves the latest ApexCharts 8.x release. The local copy published with the
-`larapex-charts-apexcharts-script` tag is ApexCharts 8.10.1; the version is in
+`larapex-charts-apexcharts-script` tag is ApexCharts 8.10.2; the version is in
 the file header. Moving to a new ApexCharts major is a package change.
 
 ApexCharts 5.2 and later are not MIT licensed. They are distributed under the
@@ -216,7 +216,8 @@ projects.
 Larapex Charts is [MIT](./LICENSE.md) licensed. The bundled
 `stubs/public/apexcharts.js` is ApexCharts, distributed under the
 [ApexCharts License](https://apexcharts.com/license); see
-[ApexCharts version and license](#apexcharts-version-and-license).
+[ApexCharts version and license](#apexcharts-version-and-license). Its MIT
+notices are in `stubs/public/apexcharts-NOTICE.md`, published with it.
 
 ## Roadmap for future versions
 
