@@ -28,13 +28,15 @@ files:
 vendor/bin/rector process --dry-run && composer lint:test && composer test:types && composer test
 ```
 
+Run one test file with `vendor/bin/phpunit tests/<path>Test.php`.
+
 Other `composer.json` scripts: `lint` (Pint, rewrites files), `refactor`
 (Rector, rewrites files), and `test-coverage` (HTML report in `coverage/`).
 Before dependency metadata changes, run
 `composer validate --no-check-publish --strict`.
 
-Run a local CI-matrix slice. The first command edits `composer.json`, so restore
-it before committing:
+Run a local CI-matrix slice with one of the two `composer update` commands. The
+first command edits `composer.json`, so restore it before committing:
 
 ```bash
 composer require \
