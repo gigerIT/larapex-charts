@@ -6,6 +6,9 @@
 /build/
 /.idea/
 /.vscode/
+/.claude/settings.local.json
+/.claude/worktrees/
+/CLAUDE.local.md
 /bootstrap/cache/*.php
 /storage/framework/views/*.php
 /storage/logs/*.log
