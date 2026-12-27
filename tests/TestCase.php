@@ -6,7 +6,6 @@ namespace ArielMejiaDev\LarapexCharts\Tests;
 
 use ArielMejiaDev\LarapexCharts\Facades\LarapexChart;
 use ArielMejiaDev\LarapexCharts\LarapexChartsServiceProvider;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\File;
 use Orchestra\Testbench\TestCase as TestbenchTestCase;
 
@@ -17,20 +16,6 @@ class TestCase extends TestbenchTestCase
         parent::setUp();
 
         File::deleteDirectory(resource_path('views/vendor/larapex-charts'));
-    }
-
-    /**
-     * Sets the env data to interact as env file values
-     *
-     * @param  Application  $app
-     */
-    protected function getEnvironmentSetUp($app): void
-    {
-        $app['config']->set('database.default', 'testing');
-        $app['config']->set('database.connection.testing', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-        ]);
     }
 
     // set providers to test the class
