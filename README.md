@@ -216,7 +216,8 @@ projects.
 Larapex Charts is [MIT](./LICENSE.md) licensed. The bundled
 `stubs/public/apexcharts.js` is ApexCharts, distributed under the
 [ApexCharts License](https://apexcharts.com/license); see
-[ApexCharts version and license](#apexcharts-version-and-license).
+[ApexCharts version and license](#apexcharts-version-and-license). Its MIT
+notices are in `stubs/public/apexcharts-NOTICE.md`, published with it.
 
 ## Roadmap for future versions
 

@@ -127,8 +127,10 @@ falls back to it, and the `larapex-charts-stubs` tag publishes it to an app's
 - MIT license; see `LICENSE.md`. The bundled `stubs/public/apexcharts.js` is
   npm `apexcharts` `dist/apexcharts.min.js` (version in its header) under the
   non-MIT ApexCharts License. When updating it, verify the tarball against the
-  registry integrity hash, keep the `cdn()` major pin in step, and update the
-  version in `README.md` and the Boost skill. PHPUnit never runs ApexCharts, so
+  registry integrity hash, refresh `stubs/public/apexcharts-NOTICE.md` from the
+  same tarball's `NOTICE.md` unchanged (the asset's header points to it), keep
+  the `cdn()` major pin in step, and update the version in `README.md` and the
+  Boost skill. PHPUnit never runs ApexCharts, so
   for a new major render every chart type's `script()` output on the old and
   new asset in headless Chromium (`--headless=new --dump-dom
   --virtual-time-budget=15000 --allow-file-access-from-files`) and compare JS
