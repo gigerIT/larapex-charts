@@ -1,49 +1,31 @@
 ---
 name: larapex-chart-api
-description: Use when adding or changing a LarapexChart setter, ApexCharts option, output builder (container/script/toJson/toVue), chart type, or make:chart stub in this package's source.
+description: Use when adding or changing a chart setter, ApexCharts option, output (container/script/toJson/toVue), chart type, or make:chart stub in this package's source.
 ---
 
 # Larapex Chart API
 
-How chart state becomes ApexCharts options in `src/LarapexChart.php`, and every place a change must land. The consumer-facing usage guide is the distributed Boost skill at `resources/boost/skills/larapex-charts-development/SKILL.md`; it is a documentation outlet to keep in sync, not a guide for editing the package.
+How setters become ApexCharts options, and every place a change must land. `resources/boost/skills/larapex-charts-development/SKILL.md` is the guide for apps that use the package: keep it in sync.
 
-## State model
+## State and outputs
 
-- Object-valued options live in `protected array` properties holding the ApexCharts sub-object; unset optional ones (`$dataset`, `$yAxis`, `$stroke`) are `null`. Scalar options (`$theme`, `$stacked`, `$height`, the `show*` flags) are stored raw. Outputs therefore hold plain PHP arrays, never `stdClass`.
-- A setter stores only its own arguments. Values that combine several setters, such as the axis label flags inside `xaxis`/`yaxis`, are joined in `apexOptions()` (`xAxisOptions()`, `yAxisOptions()`), so setter order never matters.
-- Getters of object-valued options `encode()` the property on read, and return `''` for an unset optional one. Views published from releases before the options builder print those strings into their script, so keep the shapes; `it_tests_option_getters_return_encoded_json_for_published_views` pins them.
-- Defaults are set in the constructor, which reads `larapex-charts.*` config, as do `setMarkers()` and `setStroke()` when no colors are passed. A test that changes config must build its chart afterwards.
-- Setters mutate and return the instance as `static`, as do the data traits' `addData()`. A wider return type breaks typed `build()` methods in generated chart classes; `lineChartThroughEverySetter()` in `tests/Feature/ChartsTest.php` makes `composer test:types` catch it, so chain every new setter there.
+- `Chart::$options` is the generated ApexCharts options array; its defaults are in `Chart::__construct()`, partly from `larapex-charts.*` config. A test that changes config must build its chart afterwards.
+- `options()` adds `chart.id` from the public `$id` and merges `setOptions()` overrides last, so overrides win whatever the call order. `script()`, `toJson()` and `toVue()` all project `options()`.
+- A setter replaces the option objects it owns, so an omitted argument drops the value of an earlier call. It keeps keys another setter owns, such as `yaxis.labels` in `setYAxis()`.
+- ApexCharts fails silently or throws on input PHP code produces easily: strings or null as simple values, null labels, categories or names, arrays with gaps in their keys (JSON objects), and `[]` where it reads an object. Setters normalize these; give a new array parameter `array_values()`.
+- Leave an option out when the caller gave no value for it, so ApexCharts chooses.
+- Put a setter in `Chart` when a simple chart draws it, else in `SeriesChart`. PHPUnit does not run ApexCharts, so check in Chromium as `AGENTS.md` describes.
 
-## Output pipeline
+## Adding an option
 
-`apexOptions()` is the only options builder. It builds the full ApexCharts options, `chart` block and `series` included, then merges `setOptions()` overrides through `replaceOptions()`. Every output projects that one array:
-
-| Output | Entry point | Projection |
-| --- | --- | --- |
-| Blade | `script()` → `stubs/resources/views/chart/script.blade.php` → `toScriptOptions()` | the options whole |
-| JSON | `toJson()`; `getOptions()` returns the same options | `{id, options}` |
-| Vue | `toVue()` | `height`, `width`, `type`, and `series` lifted from the merged options as props, which take precedence in `vue3-apexcharts`; `options` without `series` |
-
-ApexCharts reads options by truthiness, so outputs must carry real booleans and objects: the string `'false'` or an encoded JSON string silently enables or ignores an option. `it_tests_configured_chart_builds_every_apex_option` and `it_tests_default_chart_builds_default_apex_options` in `tests/Feature/ChartsTest.php` pin the full options as JSON delivers them; one short test per output pins its projection. A change to public output updates the golden assertion in the same commit, and the commit message describes it.
-
-## Adding or changing an option
-
-Done means every step below is satisfied:
-
-1. Property with a constructor default; setter returning the instance, with PHPStan array shapes on array params.
-2. Wire it into `apexOptions()`; every output picks it up.
-3. Set it in `chartWithConfiguredOutputOptions()` and assert it in both golden tests.
-4. Document it in `README.md` and in the Boost skill's setter list.
+1. A setter returning `static`, writing into `$this->options`; a default in `Chart::__construct()` when it must differ from ApexCharts'.
+2. In `tests/ChartOutputTest.php`: chain it in `seriesChartThroughEverySetter()`, whose return type makes `composer test:types` catch a setter that widens the type, and extend `every_setter_reaches_the_options()`. A default also goes into `each_factory_returns_its_chart_class_with_default_options()`.
+3. The setter list in the Boost skill; `README.md` only when it covers the topic.
 
 ## Adding a chart type
 
-1. Thin subclass in `src/` (type set in the constructor), implementing `MustAddSimpleData` with `SimpleChartDataAggregator` or `MustAddComplexData` with `ComplexChartDataAggregator`.
-2. Factory method on `LarapexChart` and a matching `@method static` line on `src/Facades/LarapexChart.php`.
-3. Entry in `ChartMakeCommand::$chartTypes`, then `Default`, `Json`, and `Vue` stubs in `src/stubs/charts/`.
-4. Tests: a render test in `tests/Feature/ChartsTest.php`. In `tests/Unit/ChartsTest.php`, add the choice to `MAKE_CHART_CHOICES`, which generates and runs the new stubs, and the stub name to `it_tests_larapex_charts_install_add_chart_stubs`.
-5. Add the factory to the README and to the Boost skill's factory list.
-
-## Stubs
-
-`src/stubs/charts/` is the only stub source. `vendor:publish --tag=larapex-charts-stubs` copies it to an app's `stubs/charts/`, and `ChartMakeCommand::resolveStubPath()` prefers that app copy before falling back to the package file. `it_tests_make_chart_generates_runnable_chart_classes` generates every stub through `make:chart` on both paths and runs its `build()`.
+1. A static factory on `LarapexChart`, returning `SimpleChart` or `SeriesChart`.
+2. Its name in `ChartMakeCommand::FACTORIES`, which selects `simple.stub` or `series.stub` from `src/stubs/charts/`.
+3. A line in `ChartOutputTest::factories()`, which also drives the `make:chart` tests. That list is written by hand so it checks the command's list.
+4. The factory lists in `README.md`, the Boost skill, the class docblock and the `AGENTS.md` diagram.
+5. The generated class drawn in Chromium: PHPUnit passes even when the type needs other data than the stub's, such as treemap's `x`/`y` points.

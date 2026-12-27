@@ -10,62 +10,13 @@ This package is the gigerIT-maintained fork of
 maintenance, compatibility updates, code cleanups, optimizations, and support
 for current Laravel versions, including Laravel 13.
 
-It is a drop-in replacement for the original package. Existing applications do
-not need code changes, namespace changes, config changes, or view changes. The
-public API, service provider, facade, publishable assets, and generated chart
-stubs remain compatible with the original package.
-
-Check the upstream documentation on:
-[Larapex Chart Docs](https://larapex-charts.netlify.app/).
-
-## About this fork
-
-This fork keeps Larapex Charts usable in modern Laravel applications while
-preserving the original developer experience. The goal is to provide a reliable
-maintenance path for projects that already depend on Larapex Charts and for new
-projects that want the same simple chart-building API.
-
-Maintained improvements include:
-
-- Laravel 12 and 13 compatibility.
-- Composer metadata updates so the package can be installed as
-  `gigerit/larapex-charts` from Packagist.
-- CI coverage for PHPUnit, PHPStan static analysis, and a Laravel/PHP
-  compatibility matrix.
-- Package cleanups to remove generated files, IDE metadata, logs, test reports,
-  and other local artifacts from distributed releases.
-- Repository and release hygiene improvements for cleaner installs and more
-  predictable package archives.
-- Ongoing maintenance, fixes, and optimizations while keeping the package
-  compatible with existing usage.
+Version 11 has a smaller, stricter API than the original package; see
+[Upgrading to version 11](#upgrading-to-version-11).
 
 ## Requirements
 
 PHP 8.3 or later and Laravel 12 or 13 are required. Laravel 11 is no longer
 supported; upgrade your application before installing this version.
-
-## Drop-in replacement
-
-Use this fork when you want a maintained version of Larapex Charts without
-rewriting existing application code.
-
-If your application currently uses `arielmejiadev/larapex-charts`, replace the
-Composer dependency with this fork:
-
-```bash
-composer remove arielmejiadev/larapex-charts
-composer require gigerit/larapex-charts
-```
-
-No PHP imports need to change. Continue using the existing namespace:
-
-```php
-use ArielMejiaDev\LarapexCharts\Facades\LarapexChart;
-```
-
-The package also declares a Composer replacement for the original package name,
-so downstream packages that require `arielmejiadev/larapex-charts` can be
-satisfied by this fork.
 
 ## Installation
 
@@ -75,14 +26,52 @@ Install the maintained fork with Composer:
 composer require gigerit/larapex-charts
 ```
 
-The `make:chart` command is registered automatically; no command publishing is
-needed. Pass `--vue` or `--json` for a Vue or JSON chart class; the command
-rejects both together. The obsolete `larapex-charts-commands` publish tag has been removed.
-Use `larapex-charts-stubs` to publish customizable chart templates. Published
-stubs are copies that Composer updates do not touch; to pick up stub fixes after
-upgrading, republish them with
-`php artisan vendor:publish --tag=larapex-charts-stubs --force`, which
-overwrites your customizations.
+The PHP namespace is `ArielMejiaDev\LarapexCharts`. The package conflicts with
+`arielmejiadev/larapex-charts`, which uses the same namespace, so remove that
+first.
+
+## Upgrading to version 11
+
+Charts are built the same way, but there is one import path, two chart classes
+and one options array:
+
+| Before | Version 11 |
+| --- | --- |
+| `use ArielMejiaDev\LarapexCharts\Facades\LarapexChart;`, the global `\LarapexChart` alias, `app('larapex-chart')` | `use ArielMejiaDev\LarapexCharts\LarapexChart;` |
+| `(new LarapexChart)->lineChart()` and injected `LarapexChart $chart` | still work; prefer `LarapexChart::lineChart()` |
+| Setters on `new LarapexChart` without a factory | start with a factory; the default was `donutChart()` |
+| Types `PieChart`, `DonutChart`, `RadialChart`, `PolarAreaChart`, `MustAddSimpleData` | `SimpleChart` |
+| Types `LineChart`, `AreaChart`, `BarChart`, `HorizontalBar`, `HeatMapChart`, `RadarChart`, `MustAddComplexData` | `SeriesChart` |
+| A chart typed or checked (`instanceof`) as `LarapexChart` | `Chart` |
+| `setDataset($data)` | `addData($data)`, once per series on series charts, or `setOptions(['series' => $series])` |
+| `setMonochromeColor($color)` | `setColors([$color])` |
+| `barChart()->setHorizontal(true)` | `horizontalBarChart()` |
+| `setLabels()` on series charts | `setXAxis()` |
+| `setXAxis()`, `setGrid()`, `setMarkers()`, `setStacked()`, `setShowXAxisLabels()`, `setShowYAxisLabels()` on simple charts | remove; they drew nothing there, though with a sparkline they shifted the chart by a few pixels |
+| `setGrid(true)`, `setGrid(false)` | `setGrid()`, or no call |
+| `toScriptOptions()`, `getOptions()` and the getters, such as `title()` or `colors()` | `options()`, such as `options()['title']['text']` |
+| `id()` | the `id` property |
+| `transformLabels()` | none |
+| `LarapexChart::cdn()` without a chart | `Chart::cdn()`; `$chart->cdn()` still works |
+| A class that extends `LarapexChart` or a chart type | a class that builds and returns a chart, as `make:chart` generates |
+
+`make:chart` takes `--type`, and its 30 stubs became `simple.stub` and
+`series.stub`. If your app has `stubs/charts/Default`, `Json` or `Vue`, move
+your customizations to the new stubs and delete those directories; the command
+fails until you do. If you published the views, republish them with
+`php artisan vendor:publish --tag=larapex-charts-views --force`.
+
+These results change without a code change:
+
+- `setYAxis($min, $max)` without a tick count lets ApexCharts choose the ticks
+  instead of drawing `$max` of them, which froze the browser on large values.
+- `setMarkers()` and `setStroke()` without colors follow the chart's colors;
+  strokes on pie, donut and heatmap charts are white.
+- Repeated `setOptions()` calls accumulate, and an empty array in them no longer
+  replaces an option object.
+- Simple charts turn numeric strings into numbers and null into 0, and throw an
+  error for other text. Lists lose gaps in their keys.
+- A chart without data sends an empty `series` instead of null.
 
 ## ApexCharts version and license
 
@@ -106,16 +95,13 @@ loading either file. To load a specific version instead, replace
 In your controller add:
 
 ```php
-use ArielMejiaDev\LarapexCharts\Facades\LarapexChart;
+use ArielMejiaDev\LarapexCharts\LarapexChart;
 
 $chart = LarapexChart::donutChart()
     ->setTitle('Posts')
     ->addData([150, 120])
     ->setLabels(['Published', 'No Published']);
 ```
-
-Without the facade, import `ArielMejiaDev\LarapexCharts\LarapexChart` and start
-with `(new LarapexChart)->donutChart()`.
 
 Then in your view (Blade file) add:
 
@@ -151,12 +137,21 @@ $chart = LarapexChart::areaChart()
     ->addData([100, 300, 650], 'New Users');
 ```
 
-Each chart type has a factory: `pieChart()`, `donutChart()`, `radialChart()`,
-`polarAreaChart()`, `lineChart()`, `areaChart()`, `barChart()`,
-`horizontalBarChart()`, `heatMapChart()`, and `radarChart()`. Pie, donut,
-radial, and polar area charts take one `addData([...])` call plus
-`setLabels([...])`; the others take one `addData([...], 'Series name')` call per
-series.
+`pieChart()`, `donutChart()`, `radialChart()` and `polarAreaChart()` return a
+`SimpleChart`, which takes one `addData([...])` call plus `setLabels([...])`.
+`lineChart()`, `areaChart()`, `barChart()`, `horizontalBarChart()`,
+`heatMapChart()` and `radarChart()` return a `SeriesChart`, which takes one
+`addData([...], 'Series name')` call per series plus `setXAxis([...])`.
+
+### Generated chart classes
+
+```bash
+php artisan make:chart MonthlyUsersChart --type=lineChart
+```
+
+`--type` is the factory name; the command asks when it is missing. Add `--vue`
+or `--json` for a class that returns `toVue()` or `toJson()`. Publish the
+`larapex-charts-stubs` tag to customize the templates.
 
 ### Custom ApexCharts options
 
@@ -182,10 +177,6 @@ dark themes, leave them unset so ApexCharts' or your app's theme colors apply:
 set `font_color` to `null` in `config/larapex-charts.php`, or call
 `setFontColor(null)` and `setTheme(null)` on a chart.
 
-## More examples
-
-Check the documentation on: [Larapex Chart Docs](https://larapex-charts.netlify.app/)
-
 ## Laravel Boost
 
 This package ships a Laravel Boost skill for AI-assisted development. When an
@@ -207,9 +198,7 @@ composer test
 composer test:types
 ```
 
-The package was originally created by Ariel Mejia Dev. This fork preserves the
-original package API and credits while continuing maintenance for modern Laravel
-projects.
+The package was originally created by Ariel Mejia Dev.
 
 ## License
 
@@ -223,7 +212,6 @@ Larapex Charts is [MIT](./LICENSE.md) licensed. The bundled
 - [ ] Add blade directive `@apexchartscdn`
 - [ ] Add blade directive `@script($chart)`
 - [ ] Expand `setOptions()` documentation with advanced ApexCharts examples
-- [ ] Continue modernizing internals while preserving the drop-in API
 - [ ] Add ReactJS + Inertia Support
 - [ ] Add More complex charts
 - [ ] Add More complex boilerplate code using Laravel/Prompts

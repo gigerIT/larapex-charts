@@ -50,8 +50,8 @@
             "ArielMejiaDev\\LarapexCharts\\Tests\\": "tests"
         }
     },
-    "replace": {
-        "arielmejiadev/larapex-charts": "self.version"
+    "conflict": {
+        "arielmejiadev/larapex-charts": "*"
     },
     "scripts": {
         "lint": "vendor/bin/pint",
@@ -65,10 +65,7 @@
         "laravel": {
             "providers": [
                 "ArielMejiaDev\\LarapexCharts\\LarapexChartsServiceProvider"
-            ],
-            "aliases": {
-                "LarapexChart": "ArielMejiaDev\\LarapexCharts\\Facades\\LarapexChart"
-            }
+            ]
         }
     },
     "config": {
