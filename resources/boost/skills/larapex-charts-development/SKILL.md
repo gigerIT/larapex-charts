@@ -101,7 +101,19 @@ To host ApexCharts locally instead of using the CDN, publish `larapex-charts-ape
 <script src="{{ asset('vendor/larapex-charts/apexcharts.js') }}"></script>
 ```
 
-`cdn()` loads the latest ApexCharts 8.x release, and the published local asset is ApexCharts 8.10.2. ApexCharts 5.2 and later use the ApexCharts License, which is free only for organizations under $2M USD in annual revenue, budget, or funding; tell the user about it when adding ApexCharts to an app. `https://cdn.jsdelivr.net/npm/apexcharts@4.7.0` is the last MIT-licensed release.
+`cdn()` loads the latest ApexCharts 8.x release, and the published local asset is ApexCharts 8.10.2. `https://cdn.jsdelivr.net/npm/apexcharts@4.7.0` is the last MIT-licensed release.
+
+ApexCharts 5.2 and later use the [ApexCharts License](https://apexcharts.com/license); tell the user about it when adding ApexCharts to an app. It is free for individuals, and for organizations under $2 million USD until January 31, 2027 and under $1 million USD from February 1, 2027, also for versions released earlier under this license. The limit applies to annual revenue, operating budget, funding, or equivalent financial resources, including any parent, affiliate, or entity under common control. Organizations at or above it need a commercial license, and some uses, such as products where users build charts, have their own terms.
+
+Since 8.11.0, which `cdn()` already serves, ApexCharts logs one console line on production pages without a license key; the published local asset does not. ApexCharts offers [free keys](https://apexcharts.com/community-key/) for Community License users. Set a key once per page, after loading ApexCharts and before the first chart script:
+
+```blade
+<script src="{{ $chart->cdn() }}"></script>
+<script>ApexCharts.setLicense('your-license-key')</script>
+{!! $chart->script() !!}
+```
+
+The free keys start with `APEX2-` and need 8.11.0 or later. The published local asset accepts only `APEX-` keys and logs an error for others, so do not set a free key there.
 
 ## Customization
 
