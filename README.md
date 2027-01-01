@@ -94,12 +94,35 @@ serves the latest ApexCharts 8.x release. The local copy published with the
 the file header. Moving to a new ApexCharts major is a package change.
 
 ApexCharts 5.2 and later are not MIT licensed. They are distributed under the
-[ApexCharts License](https://apexcharts.com/license), which is free for
-organizations under $2M USD in annual revenue, budget, or funding; larger
-organizations need a commercial license. Check that your use complies before
-loading either file. To load a specific version instead, replace
-`$chart->cdn()` with your own script tag, such as
-`https://cdn.jsdelivr.net/npm/apexcharts@4.7.0`, the last MIT-licensed release.
+[ApexCharts License](https://apexcharts.com/license). Its free Community License
+covers individuals, and organizations below this limit:
+
+- until January 31, 2027: $2 million USD
+- from February 1, 2027: $1 million USD, also for versions released earlier under
+  this license, such as the local copy
+
+The limit applies to annual revenue, operating budget, funding, or equivalent
+financial resources, including those of any parent, affiliate, or entity under
+common control. Organizations at or above it need a commercial license. Some uses,
+such as products where users build charts, have their own terms. Check that your
+use complies before loading either file.
+
+Since 8.11.0, which `$chart->cdn()` already serves, ApexCharts logs one console
+line on production pages without a license key. The local copy does not.
+ApexCharts offers [free keys](https://apexcharts.com/community-key/) for
+Community License users. To set a key, call `setLicense()` once per page, after
+loading ApexCharts and before the first chart script:
+
+```blade
+<script src="{{ $chart->cdn() }}"></script>
+<script>ApexCharts.setLicense('your-license-key')</script>
+
+{{ $chart->script() }}
+```
+
+To load a specific version instead, replace `$chart->cdn()` with your own script
+tag, such as `https://cdn.jsdelivr.net/npm/apexcharts@4.7.0`, the last
+MIT-licensed release.
 
 ## Usage
 
