@@ -90,7 +90,7 @@ overwrites your customizations.
 
 `$chart->cdn()` returns `https://cdn.jsdelivr.net/npm/apexcharts@8`, which
 serves the latest ApexCharts 8.x release. The local copy published with the
-`larapex-charts-apexcharts-script` tag is ApexCharts 8.10.2; the version is in
+`larapex-charts-apexcharts-script` tag is ApexCharts 8.11.0; the version is in
 the file header. Moving to a new ApexCharts major is a package change.
 
 ApexCharts 5.2 and later are not MIT licensed. They are distributed under the
@@ -99,7 +99,7 @@ covers individuals, and organizations below this limit:
 
 - until January 31, 2027: $2 million USD
 - from February 1, 2027: $1 million USD, also for versions released earlier under
-  this license, such as the local copy
+  this license
 
 The limit applies to annual revenue, operating budget, funding, or equivalent
 financial resources, including those of any parent, affiliate, or entity under
@@ -107,11 +107,11 @@ common control. Organizations at or above it need a commercial license. Some use
 such as products where users build charts, have their own terms. Check that your
 use complies before loading either file.
 
-Since 8.11.0, which `$chart->cdn()` already serves, ApexCharts logs one console
-line on production pages without a license key. The local copy does not.
-ApexCharts offers [free keys](https://apexcharts.com/community-key/) for
-Community License users. To set a key, call `setLicense()` once per page, after
-loading ApexCharts and before the first chart script:
+Since 8.11.0, ApexCharts logs one console line on production pages without a
+license key, whether loaded from `$chart->cdn()` or the local copy. ApexCharts
+offers [free keys](https://apexcharts.com/community-key/) for Community License
+users. To set a key, call `setLicense()` once per page, after loading ApexCharts
+and before the first chart script:
 
 ```blade
 <script src="{{ $chart->cdn() }}"></script>
@@ -120,8 +120,13 @@ loading ApexCharts and before the first chart script:
 {{ $chart->script() }}
 ```
 
-The free keys start with `APEX2-` and need 8.11.0 or later. The local copy accepts
-only `APEX-` keys and logs an error for others, so do not set a free key there.
+The free keys start with `APEX2-` and need 8.11.0 or later. A local copy you
+published earlier rejects them, and does not log the line, until you publish it
+again:
+
+```bash
+php artisan vendor:publish --tag=larapex-charts-apexcharts-script --force
+```
 
 To load a specific version instead, replace `$chart->cdn()` with your own script
 tag, such as `https://cdn.jsdelivr.net/npm/apexcharts@4.7.0`, the last
