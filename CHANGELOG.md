@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.2.4](https://github.com/gigerIT/larapex-charts/compare/v10.2.3...v10.2.4) (2027-01-01)
+
+
+### Bug Fixes
+
+* update bundled ApexCharts asset to 8.11.0 ([#23](https://github.com/gigerIT/larapex-charts/issues/23)) ([9a8334b](https://github.com/gigerIT/larapex-charts/commit/9a8334b384ede9a52c21e1974f620867f4df5af4))
+
 ## [10.2.3](https://github.com/gigerIT/larapex-charts/compare/v10.2.2...v10.2.3) (2026-12-27)
 
 
