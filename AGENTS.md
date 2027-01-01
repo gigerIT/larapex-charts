@@ -136,7 +136,8 @@ falls back to it, and the `larapex-charts-stubs` tag publishes it to an app's
   for a new major render every chart type's `script()` output on the old and
   new asset in headless Chromium (`--headless=new --dump-dom
   --virtual-time-budget=15000 --allow-file-access-from-files`) and compare JS
-  errors and drawn SVG.
+  errors and drawn SVG. Set `window.Apex={chart:{animations:{enabled:false}}}`
+  before the charts, or the dump catches them mid-animation and every one differs.
 - No secrets or `.env` files are required for normal package work.
 - Do not commit credentials, tokens, private registry auth, or local `.env`.
 - `composer.lock` is ignored; CI resolves dependencies for the selected matrix.
