@@ -120,6 +120,9 @@ loading ApexCharts and before the first chart script:
 {{ $chart->script() }}
 ```
 
+The free keys start with `APEX2-` and need 8.11.0 or later. The local copy accepts
+only `APEX-` keys and logs an error for others, so do not set a free key there.
+
 To load a specific version instead, replace `$chart->cdn()` with your own script
 tag, such as `https://cdn.jsdelivr.net/npm/apexcharts@4.7.0`, the last
 MIT-licensed release.

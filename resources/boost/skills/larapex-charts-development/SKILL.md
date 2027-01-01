@@ -113,6 +113,8 @@ Since 8.11.0, which `cdn()` already serves, ApexCharts logs one console line on 
 {!! $chart->script() !!}
 ```
 
+The free keys start with `APEX2-` and need 8.11.0 or later. The published local asset accepts only `APEX-` keys and logs an error for others, so do not set a free key there.
+
 ## Customization
 
 Common chart-level setters:
